@@ -11,10 +11,10 @@
         <h1>ログイン</h1>
         <form id="login-form">
             <label for="login_id">ログインID</label>
-            <input id="login_id" name="login_id" type="text" required>
+            <input id="login_id" name="login_id" type="text" autocomplete="username" required>
 
             <label for="password">パスワード</label>
-            <input id="password" name="password" type="password" required>
+            <input id="password" name="password" type="password" autocomplete="cur" required>
 
             <button type="submit">ログイン</button>
         </form>
@@ -33,18 +33,25 @@
                 password: form.password.value,
             };
 
-            const res = await fetch("/api/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json"},
-                body: JSON.stringify(body),
-            });
+            try {
+                const res = await fetch("/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json"},
+                    body: JSON.stringify(body),
+                });
 
-            const data = await res.json();
-            if (res.ok) {
-                result.textContent = `ログイン成功 (${res.status}): ${data.login_id}`;
-            } else {
-                result.textContent = `エラー (${res.status}): ${data.error}`;
+                const data = await res.json().catch(() => ({}));
+                
+                if (res.ok) {
+                    result.textContent = `ログイン成功 (${res.status}): ${data.login_id}`;
+                } else {
+                    result.textContent = `エラー (${res.status}): ${data.error || "ログインに失敗しました"}`;
+                }
+            } catch (err) {
+                console.error(err);
+                result.textContent = "通信エラー"
             }
+            
         })
     </script>
 </body>
