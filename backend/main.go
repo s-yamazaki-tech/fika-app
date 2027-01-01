@@ -25,6 +25,7 @@ func main() {
 	mux.HandleFunc("GET /api/health", srv.handleHealth)
 	mux.HandleFunc("POST /api/register", srv.handleRegister)
 	mux.Handle("GET /", http.FileServer(http.Dir("../frontend")))
+	mux.HandleFunc("POST /api/login", srv.handleLogin)
 
 	addr := "127.0.0.1:8080"
 	log.Printf("listening on http://%s", addr)
