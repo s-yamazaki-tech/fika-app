@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ログイン - Fika</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+<body>
+    <main class="container">
+        <h1>ログイン</h1>
+        <form id="login-form">
+            <label for="login_id">ログインID</label>
+            <input id="login_id" name="login_id" type="text" required>
+
+            <label for="password">パスワード</label>
+            <input id="password" name="password" type="password" required>
+
+            <button type="submit">ログイン</button>
+        </form>
+        <p id="result"></p>
+        <p><a href="./register.html">アカウント作成はこちら</a></p>
+    </main>
+    <script>
+        const form = document.getElementById("login-form");
+        const result = document.getElementById("result");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const body = {
+                login_id: form.login_id.value,
+                password: form.password.value,
+            };
+
+            const res = await fetch("/api/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json"},
+                body: JSON.stringify(body),
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                result.textContent = `ログイン成功 (${res.status}): ${data.login_id}`;
+            } else {
+                result.textContent = `エラー (${res.status}): ${data.error}`;
+            }
+        })
+    </script>
+</body>
+</html>
