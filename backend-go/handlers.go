@@ -13,6 +13,19 @@ type healthResponse struct {
 	Now time.Time `json:"now"`
 }
 
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	data, err := json.Marshal(v)
+	if err != nil {
+		log.Printf("json marshal failed: %v", err)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(http.StatusInternalServerError)
+		w.Write([]byte(`{"ok":false}` + "\n"))
+		return
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	w.Write(append(data, '\n'))
+}
 func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	queryCtx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 	defer cancel()
@@ -32,7 +45,7 @@ func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
 		log.Printf("json marshal failed: %v", err)
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte('{"ok":false}' + "\n")) 
+		w.Write([]byte(`{"ok":false}` + "\n"))
 		return
 	}
 

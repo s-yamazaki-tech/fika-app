@@ -23,6 +23,7 @@ func main() {
 	srv := &server{pool: pool}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", srv.handleHealth)
+	mux.HandleFunc("POST /api/register", srv.handleRegister)
 
 	addr := "127.0.0.1:8080"
 	log.Printf("listening on http://%s", addr)

@@ -1,0 +1,1 @@
+curl -i -X POST http://127.0.0.1:8080/api/register -H "Content-Type: application/json" -d '{"login_id": "test", "email": "tEsT@example.com", "nickname": "Hanako", "birth_date": "2000-10-10", "password": "password"}'
