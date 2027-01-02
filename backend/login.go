@@ -2,6 +2,10 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"log"
@@ -71,6 +75,41 @@ func (s *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		log.Printf("session token generation failed: %v", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal server error"})
+		return
+	}
+	rawToken := base64.RawURLEncoding.EncodeToString(b)
+
+	sum := sha256.Sum256([]byte(rawToken))
+	tokenHash := hex.EncodeToString(sum[:])
+
+	duration := time.Hour * 24 * 7
+	expiresAt := time.Now().Add(duration)
+
+	sessionCtx, sessionCancel := context.WithTimeout(r.Context(), 3*time.Second)
+	defer sessionCancel()
+
+	insertQuery := `INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)`
+
+	if _, err := s.pool.Exec(sessionCtx, insertQuery, tokenHash, resp.ID, expiresAt); err != nil {
+		log.Printf("session insert failed: %v", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal server error"})
+		return
+	}
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session_token",
+		Value:    rawToken,
+		Path:     "/",
+		Expires:  expiresAt,
+		MaxAge:   int(duration.Seconds()),
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+		Secure:   false, // local test only.
+	})
 	writeJSON(w, http.StatusOK, resp)
 
 }
