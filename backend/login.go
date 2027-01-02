@@ -3,9 +3,7 @@ package main
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"log"
@@ -75,19 +73,17 @@ func (s *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// session proccess
 	b := make([]byte, 32)
 	if _, err := rand.Read(b); err != nil {
 		log.Printf("session token generation failed: %v", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal server error"})
 		return
 	}
+
 	rawToken := base64.RawURLEncoding.EncodeToString(b)
-
-	sum := sha256.Sum256([]byte(rawToken))
-	tokenHash := hex.EncodeToString(sum[:])
-
-	duration := time.Hour * 24 * 7
-	expiresAt := time.Now().Add(duration)
+	tokenHash := hashSessionToken(rawToken)
+	expiresAt := time.Now().Add(sessionDuration)
 
 	sessionCtx, sessionCancel := context.WithTimeout(r.Context(), 3*time.Second)
 	defer sessionCancel()
@@ -101,11 +97,11 @@ func (s *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.SetCookie(w, &http.Cookie{
-		Name:     "session_token",
+		Name:     sessionCookieName,
 		Value:    rawToken,
 		Path:     "/",
 		Expires:  expiresAt,
-		MaxAge:   int(duration.Seconds()),
+		MaxAge:   int(sessionDuration.Seconds()),
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 		Secure:   false, // local test only.
