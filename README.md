@@ -9,5 +9,14 @@ This app is a safe matching platform for LGBTQ+ people who are tired of casual d
 - **Backend:** Go
 - **Database:** PostgreSQL
 
+## Commands
+```bash
+# Start the Go backend server
+make run
+
+# Connect to PostgreSQL via psql
+make db
+```
+
 ## Status
 Work in progress(Prototype)
